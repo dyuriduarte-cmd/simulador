@@ -1,0 +1,19 @@
+name: Conferir taxas do PicPay Tap
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia, por volta das 6h17 de Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 atualizar_taxas.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add taxas.json
+          git diff --cached --quiet || (git commit -m "Taxas conferidas" && git push)
